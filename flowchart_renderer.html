@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'dark' });</script>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: white;
+            font-family: sans-serif;
+            padding: 20px;
+        }
+
+        .chart-section {
+            margin-bottom: 50px;
+            background: #161b22;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #30363d;
+        }
+
+        h2 {
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="chart-section" id="section1">
+        <h2>1. Training Flow</h2>
+        <div class="mermaid">
+            graph TD
+            A[เริ่มโหลดข้อมูล electricity_dataset.csv] --> B[Preprocessing: เลือก Feature & Scaling 0-1]
+            B --> C[Windowing: แบ่งข้อมูลเป็นชุดละ 6 เดือน]
+            C --> D[แบ่งข้อมูลเป็น Train Set & Test Set]
+            D --> E[สร้างโครงสร้าง LSTM Model]
+            E --> F[Train Model จนครบ Epoch/Early Stopping]
+            F --> G[วัดผล Accuracy % & RMSE]
+            G --> H[บันทึก my_lstm_model.keras & my_scaler.pkl]
+            H --> I[จบการเทรน]
+        </div>
+    </div>
+
+    <div class="chart-section" id="section2">
+        <h2>2. Prediction Flow</h2>
+        <div class="mermaid">
+            graph TD
+            Start[เริ่มการพยากรณ์] --> Load[โหลด Model & Scaler ที่บันทึกไว้]
+            Load --> Fetch[ดึงข้อมูล 6 เดือนล่าสุดจาก Dataset]
+            Fetch --> Scale[Scale ข้อมูลด้วย Scaler ตัวเดิม]
+            Scale --> Predict[ส่งให้ LSTM ทำนายค่า Bill เดือนถัดไป]
+            Predict --> Inverse[Inverse Scale: แปลงกลับเป็นค่าเงินบาท]
+            Inverse --> Output[แสดงผลค่าไฟที่พยากรณ์ได้]
+            Output --> End[จบการพยากรณ์]
+        </div>
+    </div>
+
+    <div class="chart-section" id="section3">
+        <h2>3. Web App Sequence</h2>
+        <div class="mermaid">
+            sequenceDiagram
+            participant User as ผู้ใช้งาน
+            participant Frontend as Website (HTML/JS)
+            participant Backend as Flask Server (app.py)
+            participant AI as LSTM Model
+
+            User->>Frontend: กดปุ่ม "Analyze & Predict"
+            Frontend->>Backend: ส่งคำขอ POST /api/predict
+            Backend->>Backend: ดึงข้อมูล 6 เดือนจาก CSV
+            Backend->>AI: ส่งข้อมูลที่ Scale แล้วเข้าสู่ Model
+            AI-->>Backend: ส่งผลลัพธ์ (Scaled Score)
+            Backend->>Backend: แปลงผลลัพธ์เป็นเงินบาท
+            Backend-->>Frontend: ส่งค่า Predicted Bill (JSON)
+            Frontend->>User: แสดงยอดค่าไฟบนหน้าจอ
+        </div>
+    </div>
+</body>
+
+</html>
